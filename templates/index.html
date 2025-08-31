@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>Natural Language Query</h2>
+
+<div class="card mb-3">
+  <div class="card-body">
+    <input type="text" id="nlq-input" class="form-control" placeholder="Ask something like: 'Show top 5 customers by total orders'" />
+    <button onclick="submitQuery()" class="btn btn-success mt-2">Ask</button>
+  </div>
+</div>
+
+<div id="examples" class="mb-4">
+  <h5>Suggestions:</h5>
+  <div class="d-flex gap-2 flex-wrap">
+    {% for ex in examples %}
+      <button class="btn btn-outline-secondary btn-sm" onclick="fillQuery('{{ ex }}')">{{ ex }}</button>
+    {% endfor %}
+  </div>
+</div>
+
+<div id="result"></div>
+<div id="confirm-modal" class="d-none">
+  <div class="alert alert-warning">
+    <p id="confirm-msg"></p>
+    <button class="btn btn-danger" onclick="confirmAction()">Yes, Run It</button>
+    <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+  </div>
+</div>
+
+<script>
+function fillQuery(q) { document.getElementById('nlq-input').value = q; }
+async function submitQuery() {
+  const q = document.getElementById('nlq-input').value;
+  const res = await fetch('/query/execute', {
+    method: 'POST',
+    body: new FormData(document.createElement('form')),
+  }).then(r => r.json());
+
+  let out = "<div class='alert alert-info'><pre>" + res.sql + "</pre></div>";
+  if (res.error) out = `<div class="alert alert-danger">${res.error}</div>`;
+  else if (res.clarify) out = `<div class="alert alert-warning">${res.message}</div>`;
+  else if (res.confirm) {
+    document.getElementById('confirm-msg').textContent = res.message;
+    document.getElementById('confirm-modal').style.display = 'block';
+    window.currentSql = res.sql;
+    return;
+  }
+  else out += res.preview || "";
+  document.getElementById('result').innerHTML = out;
+}
+function confirmAction() {
+  const form = new FormData();
+  form.append("sql", window.currentSql);
+  fetch('/query/confirm', { method: 'POST', body: form }).then(r => r.json())
+    .then(res => {
+      alert(res.success ? "Executed!" : res.error);
+      closeModal();
+    });
+}
+function closeModal() {
+  document.getElementById('confirm-modal').style.display = 'none';
+}
+</script>
+{% endblock %}

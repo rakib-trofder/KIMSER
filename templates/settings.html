@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>Database Settings</h2>
+<form method="POST">
+  <div class="mb-3">
+    <label>Host</label>
+    <input type="text" name="host" class="form-control" value="localhost" required />
+  </div>
+  <div class="mb-3">
+    <label>Port</label>
+    <input type="number" name="port" class="form-control" value="5432" required />
+  </div>
+  <div class="mb-3">
+    <label>Database Name</label>
+    <input type="text" name="dbname" class="form-control" required />
+  </div>
+  <div class="mb-3">
+    <label>User</label>
+    <input type="text" name="user" class="form-control" required />
+  </div>
+  <div class="mb-3">
+    <label>Password</label>
+    <input type="password" name="password" class="form-control" required />
+  </div>
+  <button type="submit" class="btn btn-primary">Connect</button>
+</form>
+{% endblock %}
